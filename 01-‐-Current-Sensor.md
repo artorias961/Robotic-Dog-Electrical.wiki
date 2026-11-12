@@ -249,6 +249,7 @@ The ACS772 and ACS773 provide 200 kHz bandwidth, while the TMCS1101 provides 80 
 
 ---
 
+
 ## 4. Example: Current-Sensor Selection for a 24 V, 50 A System
 
 To illustrate the electrical considerations associated with current-sensor selection, assume the robotic dog operates from a nominal 24 V battery and requires bidirectional current measurements over an illustrative 50 A operating range.
@@ -261,19 +262,19 @@ Consider an INA228 configured with an external 1 mΩ shunt resistor.
 
 Using Ohm's Law:
 
-\[
-V_{shunt}=I\times R_{shunt}
-\]
+```math
+V_{\text{shunt}} = I \times R_{\text{shunt}}
+```
 
 At 50 A:
 
-\[
-V_{shunt}=50\times0.001
-\]
+```math
+V_{\text{shunt}} = 50 \times 0.001
+```
 
-\[
-\boxed{V_{shunt}=50mV}
-\]
+```math
+\boxed{V_{\text{shunt}} = 50\,\text{mV}}
+```
 
 The INA228 supports selectable differential measurement ranges of ±40.96 mV and ±163.84 mV.
 
@@ -281,29 +282,29 @@ Therefore, the ±163.84 mV range is required for a 50 A measurement using a 1 m�
 
 The shunt power dissipation is:
 
-\[
-P_{shunt}=I^2R_{shunt}
-\]
+```math
+P_{\text{shunt}} = I^2 R_{\text{shunt}}
+```
 
-\[
-P_{shunt}=50^2\times0.001
-\]
+```math
+P_{\text{shunt}} = 50^2 \times 0.001
+```
 
-\[
-\boxed{P_{shunt}=2.5W}
-\]
+```math
+\boxed{P_{\text{shunt}} = 2.5\,\text{W}}
+```
 
 A resistor capable of safely dissipating the calculated power, with suitable thermal margin, is required.
 
 If the resistor is reduced to 0.5 mΩ:
 
-\[
-P_{shunt}=50^2\times0.0005
-\]
+```math
+P_{\text{shunt}} = 50^2 \times 0.0005
+```
 
-\[
-\boxed{P_{shunt}=1.25W}
-\]
+```math
+\boxed{P_{\text{shunt}} = 1.25\,\text{W}}
+```
 
 Reducing the resistance decreases power dissipation but also reduces the measured shunt voltage, potentially increasing the relative influence of offset and noise.
 
@@ -317,13 +318,13 @@ The INA780B contains an integrated 400 µΩ current-sensing resistor.
 
 At 50 A:
 
-\[
-P_{shunt}=50^2\times0.0004
-\]
+```math
+P_{\text{shunt}} = 50^2 \times 0.0004
+```
 
-\[
-\boxed{P_{shunt}=1W}
-\]
+```math
+\boxed{P_{\text{shunt}} = 1\,\text{W}}
+```
 
 The INA780B supports an 85 V bus and specifies a continuous current capability of ±75 A at 25°C.
 
@@ -337,19 +338,19 @@ Consequently, the device is a potential candidate for the illustrative 24 V, 50 
 
 When battery voltage and current are measured, instantaneous electrical power can be estimated using:
 
-\[
-P=V\times I
-\]
+```math
+P = V \times I
+```
 
 For a nominal 24 V system drawing 50 A:
 
-\[
-P=24\times50
-\]
+```math
+P = 24 \times 50
+```
 
-\[
-\boxed{P=1200W}
-\]
+```math
+\boxed{P = 1200\,\text{W}}
+```
 
 This represents the instantaneous electrical power associated with the assumed operating condition, not the robotic dog's established operating power.
 
@@ -359,6 +360,7 @@ This represents the instantaneous electrical power associated with the assumed o
 > High-current electrical measurements require appropriate trace sizing, conductor ratings, thermal management, and fault protection. The stated current-sensing capability of a device does not guarantee the safety of the complete electrical system.
 >
 > The final sensor selection must be validated using the actual continuous-current requirement, peak-current requirement, battery-voltage range, ambient temperature, and circuit operating conditions.
+
 
 ---
 
