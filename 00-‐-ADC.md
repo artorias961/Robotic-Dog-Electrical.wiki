@@ -1,5 +1,9 @@
 # Analog-to-Digital Converters (ADCs)
-An **ADC** converts analog signals into digital values that microcontrollers and processors can interpret. This document explores the different ADC architectures, how they operate, and their respective benefits, limitations, and applications. Based on our robotic dog's requirements for **sampling speed, resolution, low latency, and power efficiency**, we selected the **SAR ADC** as our preferred architecture.
+Initially, we explored **high-precision, high-speed SAR ADCs** to develop our own current-sensing circuit for the robotic dog. Our goal was to achieve high **sampling speed, resolution, low latency, and power efficiency** while maintaining flexibility over the current measurement process.
+
+However, after evaluating the additional circuitry, signal conditioning, calibration, and implementation complexity required, we decided to use a **dedicated current-sensor IC** instead. These devices provide a more straightforward, nearly **plug-and-play solution**, reducing development time and hardware complexity.
+
+Although we will no longer pursue a custom SAR ADC-based current sensor, this page will remain as a **technical reference** for future development, should we need to implement ADCs for other applications within the robotic dog.
 
 ## 1. How Does an ADC Work?
 
@@ -377,3 +381,342 @@ The example above excludes packet headers, retransmissions, timestamps, and othe
 ### 5.11 Project Takeaway
 
 **SAR ADCs remain the preferred default for our robotic dog's general analog sensing** because they offer a practical balance of speed, resolution, latency, and power consumption. Each sensor still needs its own requirements for voltage range, noise tolerance, sample rate, filtering, acquisition time, and reporting priority; specialized precision sensors may benefit from another ADC architecture.
+
+
+## 6. High-Resolution SAR ADC Selection and Trade Analysis
+
+Selecting a SAR ADC requires evaluating resolution, sampling frequency, power consumption, communication interface, physical packaging, and overall implementation cost. For the robotic dog, the ADC must also support voltage and current monitoring through appropriate signal conditioning while maintaining sufficiently low latency for real-time measurements.
+
+### 6.1 Can a SAR ADC Function as a Current Sensor?
+
+An ADC **measures voltage, not current directly**. However, a SAR ADC can be used as part of a current-sensing circuit if a sensing component first converts current into a voltage. For the robotic dog, this makes it possible to monitor motor current, battery current, and power consumption using the same general data-acquisition architecture.
+
+| Method | Description | Benefits | Limitations |
+|---|---|---|---|
+| Shunt resistor | Measures the voltage drop across a known resistance | Low cost, fast response, accurate with suitable conditioning | Dissipates heat, adds voltage drop, may require amplification |
+| Hall-effect current sensor | Converts the magnetic field caused by current into a measurable signal | Galvanic isolation is possible; low insertion loss | Offset, drift, noise, and bandwidth depend on the device |
+
+For example, suppose a motor draws **20 A** through a **1 mΩ** shunt resistor:
+
+\[
+V_{shunt}=I\times R_{shunt}=20\times0.001=0.020\text{ V}=20\text{ mV}
+\]
+
+If a current-sense amplifier provides a gain of 100:
+
+\[
+V_{ADC}=V_{shunt}\times100=0.020\times100=2.0\text{ V}
+\]
+
+The Teensy can reconstruct the current from the digitized voltage:
+
+\[
+I=\frac{V_{ADC}}{Gain\times R_{shunt}}=\frac{2.0}{100\times0.001}=20\text{ A}
+\]
+
+**Benefits:** High-speed SAR ADCs can acquire rapid changes in motor current and provide data for power monitoring, diagnostics, and control feedback.
+
+**Cons:** Accuracy also depends on shunt tolerance, amplifier offset and gain, temperature, noise, and reference stability. The current-sense amplifier must tolerate the common-mode voltage of the circuit being monitored.
+
+> **Important:** An ADC and Teensy software should not be the only overcurrent protection. Critical faults should also have dedicated hardware protection, such as a gate-driver fault input or comparator.
+
+---
+
+### 6.2 High-Resolution SAR ADC Trade Analysis
+
+The following chips were selected based on high resolution, high sampling frequency, low conversion latency, and potential integration with Teensy microcontrollers. **All five are SAR ADCs**; none can directly accept a 24 V analog input without an appropriate analog front end.
+
+| Chip | Resolution | Maximum Sampling Rate | Channels | Package Type | Pin / Ball Count | Example Supply / Reference Configuration | Estimated Chip Cost (USD) |
+|---|---:|---:|---:|---|---:|---|---:|
+| [AD4630-24](https://www.analog.com/en/products/ad4630-24.html) | 24-bit | 2 MSPS per channel | 2 simultaneous | CSP-BGA | 64 balls | ~5.4 V analog, 1.8 V core, I/O supply per interface; external reference | $80–100 |
+| [LTC2380-24](https://www.analog.com/en/products/ltc2380-24.html) | 24-bit | 2 MSPS | 1 | MSOP / DFN | 16 | 2.5 V supply, 3.3 V digital interface, 5 V reference | $50–105 |
+| [AD4020](https://www.analog.com/en/products/ad4020.html) | 20-bit | 1.8 MSPS | 1 | MSOP / LFCSP | 10 | 1.8 V core, 3.3 V digital interface, 5 V reference | $35–75 |
+| [ADS8900B](https://www.ti.com/product/ADS8900B) | 20-bit | 1 MSPS | 1 | VQFN | 24 | 5 V analog, 3.3 V digital interface, 5 V reference | $55–75 |
+| [ADS9110](https://www.ti.com/product/ADS9110) | 18-bit | 2 MSPS | 1 | VQFN | 24 | 1.8 V supplies, reference per datasheet, level shifting if needed | $30–45 |
+
+*Table 6: High-resolution SAR ADC comparison. Prices are rough small-quantity budgeting estimates, **not current distributor quotes**. Supply values are illustrative design targets and must be checked against the selected ordering code and datasheet. ADC supply voltage is **not** the same as the voltage the board can measure.*
+
+**Package considerations:** MSOP packages have exposed leads and are generally easier to prototype or rework. DFN, LFCSP, and VQFN packages require suitable PCB footprints and surface-mount assembly. BGA places solder connections beneath the chip, increasing board fabrication, assembly, inspection, and rework complexity.
+
+**Note:** Higher resolution does not necessarily mean higher accuracy. Effective number of bits (ENOB), sensor noise, reference stability, amplifier performance, calibration, and PCB layout determine the actual precision of the complete measurement chain. Maximum ADC sampling speed also does not guarantee that a Teensy can sustain the same rate over its chosen SPI connection.
+
+### 6.3 Individual SAR ADC Evaluation
+
+#### 6.3.1 AD4630-24 — Highest Performance
+
+**Manufacturer:** Analog Devices  
+**Chip / Datasheet:** [AD4630-24](https://www.analog.com/en/products/ad4630-24.html)
+
+The AD4630-24 is a dual-channel, 24-bit SAR ADC capable of simultaneously sampling two channels at 2 MSPS per channel. It is useful when two analog signals must be measured at the same instant.
+
+**Benefits:** Two simultaneous channels, high sampling rate, high nominal resolution, and a configurable high-speed serial interface.
+
+**Cons:** Its 64-ball BGA package increases PCB complexity, and the high-speed digital interface may require careful hardware design. It is also relatively expensive for routine battery monitoring.
+
+**Project Application:** Synchronized voltage and current measurements, precision instrumentation, and high-speed data acquisition.
+
+**Assessment:** Strongest channel performance, but difficult to justify unless synchronized high-speed measurements are required.
+
+#### 6.3.2 LTC2380-24 — High-Resolution Alternative
+
+**Manufacturer:** Analog Devices  
+**Chip / Datasheet:** [LTC2380-24](https://www.analog.com/en/products/ltc2380-24.html)
+
+The LTC2380-24 is a single-channel, 24-bit SAR ADC capable of 2 MSPS operation. Its optional digital averaging filter can improve noise performance when a lower output rate is acceptable.
+
+**Benefits:** High nominal resolution, fast SAR conversion, SPI-compatible communication, and comparatively accessible 16-pin packaging.
+
+**Cons:** Higher cost, external reference and analog driver requirements, and one measurement channel. Digital averaging trades output rate for noise improvement.
+
+**Project Application:** Precision current sensing and high-resolution voltage acquisition.
+
+**Assessment:** A candidate when 24-bit nominal resolution is necessary without BGA assembly.
+
+#### 6.3.3 AD4020 — Balanced Performance
+
+**Manufacturer:** Analog Devices  
+**Chip / Datasheet:** [AD4020](https://www.analog.com/en/products/ad4020.html)
+
+The AD4020 is a 20-bit SAR ADC capable of 1.8 MSPS. Its Easy Drive analog input architecture can simplify input-driver design compared with some other high-speed precision ADCs.
+
+**Benefits:** Low latency, high sampling speed, SPI-compatible digital communication, and relatively accessible 10-pin packaging.
+
+**Cons:** Single-channel operation, external reference requirements, and additional front-end circuitry for 24 V or motor-current measurement.
+
+**Project Application:** Motor-current sensing, battery monitoring, and high-speed analog measurements.
+
+**Assessment:** One of the most balanced candidates for evaluation in the robotic dog.
+
+#### 6.3.4 ADS8900B — General Precision Acquisition
+
+**Manufacturer:** Texas Instruments  
+**Chip / Datasheet:** [ADS8900B](https://www.ti.com/product/ADS8900B)
+
+The ADS8900B is a 20-bit SAR ADC capable of 1 MSPS. Its integrated reference buffer and enhanced SPI interface can simplify some aspects of the supporting circuitry.
+
+**Benefits:** High resolution, no pipeline latency, integrated reference buffer, and configurable digital interface.
+
+**Cons:** Lower maximum sampling speed than the 2 MSPS alternatives, one channel, and VQFN assembly requirements.
+
+**Project Application:** Battery-voltage measurement, current monitoring, and precision sensor acquisition.
+
+**Assessment:** A strong candidate when 1 MSPS is sufficient.
+
+#### 6.3.5 ADS9110 — High-Speed Alternative
+
+**Manufacturer:** Texas Instruments  
+**Chip / Datasheet:** [ADS9110](https://www.ti.com/product/ADS9110)
+
+The ADS9110 is an 18-bit SAR ADC capable of 2 MSPS. It prioritizes high throughput and predictable conversion timing over maximum nominal resolution.
+
+**Benefits:** Fast acquisition, low conversion latency, and an enhanced SPI interface.
+
+**Cons:** Lower nominal resolution than the other candidates, digital logic-level considerations, and VQFN assembly requirements.
+
+**Project Application:** Time-sensitive current measurements and high-speed analog acquisition.
+
+**Assessment:** A practical option when sampling speed is more important than 20–24-bit nominal resolution.
+
+---
+
+### 6.4 Measuring 0–24 V Using a SAR ADC
+
+Most high-resolution SAR ADCs cannot directly accept a 24 V input. An analog front end must first scale and protect the measured signal. A resistor voltage divider is a simple method for measuring a ground-referenced battery voltage, followed by filtering and an appropriate ADC input driver.
+
+#### 6.4.1 Voltage Measurement Architecture
+
+```mermaid
+flowchart LR
+    A["Battery Voltage<br/>0–24 V"] --> B["Voltage Divider<br/>24 V → 3.43 V"]
+    B --> C["Input Protection<br/>Filter / Buffer"]
+    C --> D["SAR ADC<br/>Digital Conversion"]
+    D --> E["Teensy<br/>Voltage Calculation"]
+
+    classDef input fill:#d7f4f0,stroke:#23a99b,color:#111827,stroke-width:1.5px;
+    classDef process fill:#eceff3,stroke:#8b96a8,color:#111827,stroke-width:1.5px;
+    classDef output fill:#dce9ff,stroke:#548cff,color:#111827,stroke-width:1.5px;
+    class A input;
+    class B,C,D process;
+    class E output;
+```
+
+*Figure 6: Analog-to-digital conversion of a scaled battery voltage, using the same left-to-right block-diagram style as the earlier ADC example.*
+
+A simplified resistor-divider circuit is shown below:
+
+```text
+             Battery Voltage
+                 0–24 V
+                    |
+                 [ R1 ]  120 kΩ
+                    |
+                    +----------> Filter / ADC Input Driver
+                    |                 (Vout)
+                 [ R2 ]   20 kΩ
+                    |
+                   GND
+```
+
+*Figure 7: Conceptual voltage divider. This is not a complete protected ADC-input schematic.*
+
+**Important:** The divider node is **not** necessarily connected directly to an ADC pin. Differential ADCs may require a suitable single-ended-to-differential driver and a defined common-mode voltage. Protection must also account for startup, reverse connections, regenerative braking, and motor switching transients.
+
+#### 6.4.2 Voltage Divider Calculation
+
+The divider equation is:
+
+\[
+V_{out}=V_{in}\times\frac{R_2}{R_1+R_2}
+\]
+
+Assuming a **24 V** battery voltage, **120 kΩ** for R1, and **20 kΩ** for R2:
+
+\[
+V_{out}=24\times\frac{20,000}{120,000+20,000}=\boxed{3.429\text{ V}}
+\]
+
+The Teensy reconstructs the original battery voltage using:
+
+\[
+V_{in}=V_{out}\times\frac{R_1+R_2}{R_2}=V_{out}\times7
+\]
+
+For a measured divider voltage of 3.429 V:
+
+\[
+V_{in}=3.429\times7\approx24.003\text{ V}
+\]
+
+The small difference is caused by rounding.
+
+#### 6.4.3 Maximum Measurement Range
+
+Assuming the **conditioned ADC measurement span** is 0–5 V, the ideal maximum battery voltage represented by this divider is:
+
+\[
+V_{in(max)}=5\times\frac{120,000+20,000}{20,000}=\boxed{35\text{ V}}
+\]
+
+| Battery Voltage | Divider Output |
+|---:|---:|
+| 0 V | 0 V |
+| 12 V | 1.714 V |
+| 24 V | 3.429 V |
+| 28 V | 4.000 V |
+| 30 V | 4.286 V |
+| 35 V | 5.000 V |
+
+*Table 7: Ideal voltage-divider output for different input voltages.*
+
+**Benefits:** Low cost, simple calculations, and the ability to measure voltages above the ADC's direct input range.
+
+**Cons:** Resistor tolerance and thermal drift reduce accuracy; the voltage signal is attenuated; higher resistor values increase source impedance and susceptibility to noise; and the divider continuously drains a small amount of battery current.
+
+> **Warning:** **35 V is an ideal full-scale mapping, not a safe input-voltage rating.** Voltage spikes can exceed the measurement span or ADC absolute maximum ratings. Use appropriate transient suppression, current limiting, and protection; validate the design for battery and motor-driver fault conditions.
+
+#### 6.4.4 Voltage Divider Power Consumption
+
+Current flowing through the divider at 24 V:
+
+\[
+I_{divider}=\frac{V_{in}}{R_1+R_2}=\frac{24}{140,000}\approx0.171\text{ mA}
+\]
+
+Total divider power:
+
+\[
+P=V_{in}\times I_{divider}=24\times0.0001714\approx\boxed{4.11\text{ mW}}
+\]
+
+The equivalent output resistance is:
+
+\[
+R_{source}=R_1\parallel R_2=\frac{120,000\times20,000}{140,000}\approx\boxed{17.14\text{ k}\Omega}
+\]
+
+**Note:** This source resistance can be too high for a high-speed SAR ADC sampling input to settle accurately. An appropriately selected buffer amplifier, input RC filter, or dedicated ADC driver may be required. Lower resistor values reduce the source impedance but increase battery drain.
+
+---
+
+### 6.5 Measuring Motor Current Using a SAR ADC
+
+To measure current, the circuit must first produce a voltage proportional to current. A common implementation uses a low-value shunt resistor and current-sense amplifier. The amplifier then drives the SAR ADC, and the Teensy converts the digital result back into amperes.
+
+#### 6.5.1 Current Measurement Architecture
+
+```mermaid
+flowchart LR
+    A["Motor Current<br/>0–50 A"] --> B["Shunt Resistor<br/>0–50 mV"]
+    B --> C["Current-Sense Amplifier<br/>0–5 V"]
+    C --> D["SAR ADC<br/>Digital Conversion"]
+    D --> E["Teensy<br/>Current Calculation"]
+
+    classDef input fill:#d7f4f0,stroke:#23a99b,color:#111827,stroke-width:1.5px;
+    classDef process fill:#eceff3,stroke:#8b96a8,color:#111827,stroke-width:1.5px;
+    classDef output fill:#dce9ff,stroke:#548cff,color:#111827,stroke-width:1.5px;
+    class A input;
+    class B,C,D process;
+    class E output;
+```
+
+*Figure 8: Conversion of motor current into a digital reading using a shunt resistor, amplifier, and SAR ADC.*
+
+This diagram shows the **measurement signal path**. The physical shunt is installed **in series with the current path**, and the amplifier measures the small differential voltage across it. It is not installed as a parallel branch carrying all motor current.
+
+#### 6.5.2 Current Measurement Calculation
+
+Assume a shunt resistance of **1 mΩ** and an amplifier gain of **100**:
+
+\[
+V_{ADC}=I\times R_{shunt}\times Gain
+\]
+
+For a current of **20 A**:
+
+\[
+V_{ADC}=20\times0.001\times100=\boxed{2.0\text{ V}}
+\]
+
+The Teensy reconstructs current using:
+
+\[
+I=\frac{V_{ADC}}{R_{shunt}\times Gain}
+\]
+
+| Current | Shunt Voltage | Ideal Amplifier Output |
+|---:|---:|---:|
+| 0 A | 0 mV | 0 V |
+| 5 A | 5 mV | 0.5 V |
+| 10 A | 10 mV | 1.0 V |
+| 20 A | 20 mV | 2.0 V |
+| 30 A | 30 mV | 3.0 V |
+| 40 A | 40 mV | 4.0 V |
+| 50 A | 50 mV | 5.0 V |
+
+*Table 8: Idealized current measurements using a 1 mΩ shunt and gain of 100. Real amplifiers have offset, bandwidth, output-swing, and common-mode limits.*
+
+#### 6.5.3 Shunt Resistor Power Dissipation
+
+The shunt dissipates heat according to:
+
+\[
+P_{shunt}=I^2\times R_{shunt}
+\]
+
+At **20 A**:
+
+\[
+P_{shunt}=20^2\times0.001=\boxed{0.4\text{ W}}
+\]
+
+At **50 A**:
+
+\[
+P_{shunt}=50^2\times0.001=\boxed{2.5\text{ W}}
+\]
+
+**Benefits:** High-speed motor-current monitoring, stall detection, load analysis, and estimation of electrical power when paired with voltage measurements.
+
+**Cons:** Shunt heating and voltage loss, amplifier offset and bandwidth errors, temperature dependence, switching noise, and extra analog circuitry. Select shunt power rating and Kelvin connections for the actual continuous and peak currents.
+
+> **Important:** Battery current, motor supply current, and individual motor-phase current are **not interchangeable**. Motor phase-current feedback may require synchronized sampling with PWM and multiple acquisition channels. High-side current-sense amplifiers must tolerate the actual bus common-mode voltage, including transients. Bidirectional regenerative current may also require a bipolar or offset measurement scheme.
