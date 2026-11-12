@@ -12,7 +12,10 @@
 >
 > Any current or voltage values presented for comparison are illustrative unless otherwise specified. Final device compatibility, continuous-current ratings, thermal limitations, and manufacturer datasheet specifications must be verified before hardware integration.
 
-Three current-sensing technologies are considered: **digital current monitors with external shunt resistors, digital current monitors with integrated shunt resistors, and Hall-effect current sensors**.
+Three current-sensing technologies are considered: 
+- Digital current monitors with external shunt resistors 
+- Digital current monitors with integrated shunt resistors
+- Hall-effect current sensors
 
 The analysis considers electrical specifications, measurement capabilities, communication interfaces, physical packaging, accuracy, thermal limitations, and estimated component costs.
 
