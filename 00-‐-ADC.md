@@ -1,4 +1,5 @@
 # Analog-to-Digital Converters (ADCs)
+An **ADC** converts analog signals into digital values that microcontrollers and processors can interpret. This document explores the different ADC architectures, how they operate, and their respective benefits, limitations, and applications. Based on our robotic dog's requirements for **sampling speed, resolution, low latency, and power efficiency**, we selected the **SAR ADC** as our preferred architecture.
 
 ## 1. How Does an ADC Work?
 
