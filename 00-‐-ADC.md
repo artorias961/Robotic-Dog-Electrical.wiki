@@ -175,6 +175,205 @@ Different ADC architectures exist because **speed, resolution, power consumption
 
 ---
 
-**Key takeaway:** **SAR** balances speed and efficiency; **Sigma-Delta** emphasizes resolution and noise rejection; **Flash** emphasizes minimum conversion latency; **Pipeline** emphasizes high sample throughput; and **Dual-Slope** emphasizes stable low-frequency or DC measurement.
+## 5. ADC Fundamentals and Design Considerations
 
-> **GitHub Wiki installation:** Keep `README_ADC.md` and the `images/` directory together. If using the GitHub Wiki web editor, you must also upload/commit the images to the wiki repository (in its `images/` folder); pasting text alone does not upload image files. Rename `README_ADC.md` to your wiki page name if needed.
+Selecting an ADC architecture is only part of designing reliable sensor acquisition. The following fundamentals explain how to evaluate actual measurement quality, timing, and data handling for our robotic dog.
+
+| Topic | What it means | Why it matters |
+| :--- | :--- | :--- |
+| **1. Resolution (Bits)** | Number of possible digital levels | Determines the nominal size of each voltage step |
+| **2. Accuracy vs. Precision** | Closeness to the true value vs. repeatability | Consistent readings can still be wrong |
+| **3. Sampling Rate** | Measurements acquired per second | Determines how rapidly changing signals are observed |
+| **4. Aliasing & Nyquist** | High-frequency content appearing at false lower frequencies | Helps prevent misleading measurements |
+| **5. Noise & ENOB** | Interference and effective converter resolution | Advertised bit count may overstate useful detail |
+| **6. Reference Voltage (Vref)** | Reference establishing the measurement scale | Reference drift can alter reported values |
+| **7. Input Range & Impedance** | Permitted input voltages and source loading | Protects hardware and allows accurate settling |
+| **8. Conversion Time & Latency** | Acquisition-to-result and end-to-end delays | Affects real-time sensor feedback |
+| **9. Calibration & ADC Errors** | Offset, gain, and nonlinearity | Helps identify and reduce measurement errors |
+| **10. Buffering & Data Integrity** | Storage and transfer of ADC results | Helps avoid dropped samples and stale data |
+
+### 5.1 Resolution (Bits)
+
+A converter with **N bits** produces **2^N possible output codes**. For an ideal unipolar converter spanning 0 to Vref, the nominal voltage step is:
+
+```text
+Number of codes = 2^N
+LSB size ≈ Vref / 2^N
+
+12-bit example at 3.3 V:
+Codes = 2^12 = 4096 (0 through 4095)
+LSB ≈ 3.3 / 4096 = 0.000806 V = 0.806 mV
+```
+
+> **Note:** More bits provide smaller *nominal* steps, not necessarily better accuracy. Real noise and nonlinearity can obscure the extra codes.
+
+**Wikipedia:** [Analog-to-digital converter — Resolution](https://en.wikipedia.org/wiki/Analog-to-digital_converter#Resolution)
+
+### 5.2 Accuracy vs. Precision
+
+**Accuracy** means closeness to the true value; **precision** means repeatability. A sensor can consistently report the wrong number (precise but inaccurate).
+
+| Actual voltage | Repeated readings | Interpretation |
+| :--- | :--- | :--- |
+| 2.500 V | 2.498, 2.500, 2.501 V | Accurate and precise |
+| 2.500 V | 2.599, 2.600, 2.601 V | Precise but inaccurate |
+| 2.500 V | 2.450, 2.500, 2.550 V | Correct mean, poor precision |
+
+```text
+Error = Measured value - Reference value
+Percent error = |Error| / |Reference value| × 100%
+
+2.600 V instead of 2.500 V → 4% error
+```
+
+> **Warning:** Averaging repeatable measurements does not remove a fixed calibration error.
+
+**Wikipedia:** [Accuracy and precision](https://en.wikipedia.org/wiki/Accuracy_and_precision)
+
+### 5.3 Sampling Rate
+
+The **sampling rate (Fs)** is how many measurements the ADC acquires each second. The time between samples is the **sampling period (Ts)**.
+
+```text
+Ts = 1 / Fs
+
+At Fs = 10,000 samples/s (10 kSPS):
+Ts = 1 / 10,000 s = 100 microseconds
+```
+
+| Sample rate | Time between samples |
+| :--- | :--- |
+| 100 SPS | 10 ms |
+| 1 kSPS | 1 ms |
+| 10 kSPS | 100 µs |
+| 100 kSPS | 10 µs |
+| 1 MSPS | 1 µs |
+
+> **Note:** Sensor sampling and master-controller reporting are separate. For example, a Teensy may sample at **10 kSPS** but send processed results at **100 updates/second**; this is a design example, not a final project requirement.
+
+**Wikipedia:** [Sampling (signal processing)](https://en.wikipedia.org/wiki/Sampling_(signal_processing))
+
+### 5.4 Aliasing & Nyquist
+
+**Aliasing** makes fast signal changes appear as misleading lower-frequency changes when a signal is sampled too slowly. For ideal reconstruction of a strictly band-limited signal, the sampling rate must exceed twice the highest signal frequency.
+
+```text
+Fs > 2 × Fmax
+
+For a highest signal frequency of 1,000 Hz:
+Fs > 2,000 samples/s
+```
+
+For example, a **900 Hz** sinusoid sampled at **1,000 SPS** can masquerade as a **100 Hz** sinusoid.
+
+> **Warning:** Use appropriate **analog anti-alias filtering before the ADC**. Digital filtering after sampling cannot reliably undo frequencies that have already aliased into the band of interest. Nyquist is a theoretical limit; practical filters often require additional sampling margin.
+
+**Wikipedia:** [Aliasing](https://en.wikipedia.org/wiki/Aliasing) · [Nyquist–Shannon sampling theorem](https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem)
+
+### 5.5 Noise & Effective Number of Bits (ENOB)
+
+Electrical noise, clock jitter, and distortion can reduce the usable resolution of an ADC. **ENOB** describes the effective resolution under specified test conditions; it is not necessarily the same as the physical output bit count.
+
+```text
+ENOB = (SINAD - 1.76 dB) / 6.02 dB
+
+For SINAD = 62 dB:
+ENOB ≈ (62 - 1.76) / 6.02 ≈ 10 bits
+```
+
+This common relationship is based on a **full-scale sinusoidal test** and must not be applied indiscriminately to DC sensor accuracy.
+
+> **Important:** Motor drivers, PWM switching, power rails, and wiring can introduce interference. Consider grounding, short analog return paths, analog filtering, and decoupling. Averaging can help with random uncorrelated noise, but not every error type.
+
+**Wikipedia:** [Effective number of bits](https://en.wikipedia.org/wiki/Effective_number_of_bits)
+
+### 5.6 Reference Voltage (Vref)
+
+The **reference voltage** determines the ADC's conversion scale. If the reference changes while the sensor voltage stays the same, the digital code can change.
+
+```text
+Approximate ideal code = (Vin / Vref) × 2^N
+(Quantized and limited to the converter's valid code range)
+
+For Vin = 1.65 V, 12-bit ADC:
+Vref = 3.3 V → approximately 2048
+Vref = 3.2 V → approximately 2112
+```
+
+> **Warning:** Do not assume a nominal 3.3 V supply is an accurate or noise-free reference. Consult the chip datasheet for its actual reference arrangement, tolerance, and recommended decoupling. Ratiometric measurement can help when the sensor and ADC reference share the same source.
+
+**Wikipedia:** [Voltage reference](https://en.wikipedia.org/wiki/Voltage_reference)
+
+### 5.7 Input Range & Source Impedance
+
+ADC inputs must remain within their specified voltage ranges. A **voltage divider**, amplifier, or protection circuit may be needed to condition a sensor signal. SAR ADC inputs also need enough acquisition time for their sample-and-hold capacitor to settle.
+
+```text
+Voltage divider: Vout = Vin × R2 / (R1 + R2)
+
+Vin = 16.8 V, R1 = 47 kΩ, R2 = 10 kΩ:
+Vout ≈ 16.8 × 10 / 57 ≈ 2.95 V
+```
+
+> **Warning:** Verify the **maximum** input including transients and resistor tolerances, not just nominal battery voltage. Very high divider resistance saves current but increases source impedance and may cause SAR acquisition error. Check ADC input specifications and input-protection requirements.
+
+**Wikipedia:** [Voltage divider](https://en.wikipedia.org/wiki/Voltage_divider) · [Input impedance](https://en.wikipedia.org/wiki/Input_impedance)
+
+### 5.8 Conversion Time & Latency
+
+**Acquisition time** is the interval required for the sampling circuit to settle; **conversion time** is the time needed to generate a digital result. **End-to-end latency** includes any additional processing, buffering, scheduling, and communication delays.
+
+```text
+Illustrative serial timing only:
+Acquisition           5 µs
+Conversion           10 µs
+Processing           20 µs
+Communication       100 µs
+-------------------------
+Total               135 µs
+```
+
+> **Note:** These are hypothetical numbers, **not measured Teensy specifications**. Stages can overlap, so the simple sum is not always the real system latency. Also distinguish ADC throughput (samples/s) from latency (time for one result).
+
+**Wikipedia:** [Latency (engineering)](https://en.wikipedia.org/wiki/Latency_(engineering))
+
+### 5.9 Calibration & ADC Errors
+
+ADC measurements may contain **offset error** (constant shift), **gain error** (incorrect slope), **INL** (integral nonlinearity), **DNL** (differential nonlinearity), and temperature-dependent errors. Calibration can correct some predictable errors.
+
+```text
+Offset-only correction:
+Corrected reading = Measured reading - Measured offset
+
+Example: 2.050 V measured for a 2.000 V reference
+Offset = +0.050 V
+Corrected = 2.050 - 0.050 = 2.000 V
+```
+
+> **Important:** A single-point offset calibration cannot fix gain error or nonlinearities. Calibrate the complete measurement chain where possible: sensor, analog front end, reference, and ADC. Check whether recalibration is needed across temperature.
+
+**Wikipedia:** [Calibration](https://en.wikipedia.org/wiki/Calibration) · [Integral nonlinearity](https://en.wikipedia.org/wiki/Integral_nonlinearity)
+
+### 5.10 Buffering & Data Integrity
+
+ADC results may arrive faster than they can be processed or transmitted. **Circular buffers**, **double buffering**, and **DMA** (if supported by the target hardware) can reduce data loss and CPU overhead. Timestamping and sequence numbers help detect stale or missing transmitted measurements.
+
+```text
+Raw payload rate = Sample rate × Bits per stored sample × Channels
+
+4 channels × 10,000 samples/s/channel × 16 stored bits/sample
+= 640,000 bits/s
+= 80,000 bytes/s (about 78.1 KiB/s)
+```
+
+The example above excludes packet headers, retransmissions, timestamps, and other communication overhead.
+
+> **Warning:** Buffer overflow or missed acquisition deadlines can drop samples even when a communication packet arrives successfully. Define what happens during overload and which measurements take priority.
+
+> **Project note:** Teensies can sample sensors locally and send summaries or selected events to the master. A lower reporting rate is useful only when it preserves the time-critical information the master needs.
+
+**Wikipedia:** [Circular buffer](https://en.wikipedia.org/wiki/Circular_buffer) · [Direct memory access](https://en.wikipedia.org/wiki/Direct_memory_access)
+
+### 5.11 Project Takeaway
+
+**SAR ADCs remain the preferred default for our robotic dog's general analog sensing** because they offer a practical balance of speed, resolution, latency, and power consumption. Each sensor still needs its own requirements for voltage range, noise tolerance, sample rate, filtering, acquisition time, and reporting priority; specialized precision sensors may benefit from another ADC architecture.
