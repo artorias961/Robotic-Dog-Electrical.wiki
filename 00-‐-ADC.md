@@ -48,7 +48,7 @@ The diagrams below are linked from **Analog Devices (a semiconductor manufacture
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
-A **SAR ADC** uses a comparator and an internal DAC to perform a **binary search**, progressively determining the digital value of the sampled analog voltage.<br/><br/>
+A <b>SAR ADC</b> uses a comparator and an internal DAC to perform a <b>binary search</b>, progressively determining the digital value of the sampled analog voltage.<br/><br/>
 <strong>Benefits:</strong> Good speed, low-to-moderate power use, reasonable cost, and straightforward microcontroller integration.<br/><br/>
 <strong>Cons:</strong> Input noise and source impedance matter; sufficient acquisition time and a stable reference are required.<br/><br/>
 <strong>Applications:</strong> Robotics, battery monitoring, motor-current sensing, and general sensor acquisition.<br/><br/>
@@ -67,7 +67,7 @@ A **SAR ADC** uses a comparator and an internal DAC to perform a **binary search
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
-A **Sigma-Delta ADC** uses high-rate sampling, noise shaping, and digital filtering to produce high-resolution digital measurements.<br/><br/>
+A <b>Sigma-Delta ADC</b> uses high-rate sampling, noise shaping, and digital filtering to produce high-resolution digital measurements.<br/><br/>
 <strong>Benefits:</strong> Very good resolution and noise rejection, particularly for low-bandwidth, low-level sensor signals.<br/><br/>
 <strong>Cons:</strong> Digital filtering adds latency and settling time; useful output bandwidth may be limited.<br/><br/>
 <strong>Applications:</strong> Load cells, strain gauges, thermocouples, audio, and precision measurement.<br/><br/>
@@ -86,7 +86,7 @@ A **Sigma-Delta ADC** uses high-rate sampling, noise shaping, and digital filter
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
-A **Flash ADC** compares the input against many reference levels **simultaneously**, using a resistor ladder and parallel comparators to generate a digital result.<br/><br/>
+A <b>Flash ADC</b> compares the input against many reference levels <b>simultaneously</b>, using a resistor ladder and parallel comparators to generate a digital result.<br/><br/>
 <strong>Benefits:</strong> Extremely fast conversion and very low latency.<br/><br/>
 <strong>Cons:</strong> A conventional N-bit flash converter requires <strong>2^N − 1 comparators</strong>, so component count, power, and cost increase rapidly with resolution.<br/><br/>
 <strong>Applications:</strong> Very high-speed oscilloscopes, RF, radar, and wideband instrumentation.<br/><br/>
@@ -104,7 +104,7 @@ A **Flash ADC** compares the input against many reference levels **simultaneousl
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
-A **Pipeline ADC** splits conversion into multiple stages. Each stage resolves part of the sample while other stages process subsequent samples, allowing high continuous throughput.<br/><br/>
+A <b>Pipeline ADC</b> splits conversion into multiple stages. Each stage resolves part of the sample while other stages process subsequent samples, allowing high continuous throughput.<br/><br/>
 <strong>Benefits:</strong> High sample throughput with useful resolution for broadband signals.<br/><br/>
 <strong>Cons:</strong> Pipeline delay, higher design complexity, and often greater power consumption than slower SAR designs.<br/><br/>
 <strong>Applications:</strong> Radar, communication receivers, imaging, and high-speed data acquisition.<br/><br/>
@@ -122,7 +122,7 @@ A **Pipeline ADC** splits conversion into multiple stages. Each stage resolves p
 <sub>Diagram: Analog Devices (system block diagram)</sub>
 </td>
 <td valign="top">
-A **Dual-Slope ADC** integrates the unknown input voltage for a fixed interval and then measures how long a known opposite-polarity reference takes to bring the integrator back to zero.<br/><br/>
+A <b>Dual-Slope ADC</b> integrates the unknown input voltage for a fixed interval and then measures how long a known opposite-polarity reference takes to bring the integrator back to zero.<br/><br/>
 <strong>Benefits:</strong> Stable DC measurements and excellent rejection of interference, especially 50/60 Hz mains noise when the timing is chosen appropriately.<br/><br/>
 <strong>Cons:</strong> Slow conversion rates; not ideal for rapidly changing signals.<br/><br/>
 <strong>Applications:</strong> Digital multimeters, laboratory instruments, and precision DC measurement.<br/><br/>
