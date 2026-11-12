@@ -1,9 +1,11 @@
 # Analog-to-Digital Converters (ADCs)
-Initially, we explored **high-precision, high-speed SAR ADCs** to develop our own current-sensing circuit for the robotic dog. Our goal was to achieve high **sampling speed, resolution, low latency, and power efficiency** while maintaining flexibility over the current measurement process.
-
-However, after evaluating the additional circuitry, signal conditioning, calibration, and implementation complexity required, we decided to use a **dedicated current-sensor IC** instead. These devices provide a more straightforward, nearly **plug-and-play solution**, reducing development time and hardware complexity.
-
-Although we will no longer pursue a custom SAR ADC-based current sensor, this page will remain as a **technical reference** for future development, should we need to implement ADCs for other applications within the robotic dog.
+> [!WARNING]
+>
+> Initially, we explored **high-precision, high-speed SAR ADCs** to develop our own current-sensing circuit for the robotic dog. Our goal was to achieve high **sampling speed, resolution, low latency, and power efficiency** while maintaining flexibility over the current measurement process.
+>
+> However, after evaluating the additional circuitry, signal conditioning, calibration, and implementation complexity required, we decided to use a **dedicated current-sensor IC** instead. These devices provide a more straightforward, nearly **plug-and-play solution**, reducing development time and hardware complexity.
+>
+> Although we will no longer pursue a custom SAR ADC-based current sensor, this page will remain as a **technical reference** for future development, should we need to implement ADCs for other applications within the robotic dog.
 
 ## 1. How Does an ADC Work?
 
