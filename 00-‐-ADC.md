@@ -157,11 +157,18 @@ A <b>Dual-Slope ADC</b> integrates the unknown input voltage for a fixed interva
 
 Different ADC architectures exist because **speed, resolution, power consumption, cost, and latency** cannot all be maximized simultaneously. Consider these three engineering scenarios (all numbers below are **illustrative design targets, not required specifications**):
 
-**Scenario A — Robotic dog monitoring battery voltage.** Suppose the battery voltage changes slowly enough that **100–1,000 measurements/second** and **12-bit resolution** are sufficient. A **SAR ADC** is a practical choice because it offers quick measurements without needing a high-power, high-speed converter. A voltage divider, correct reference, and filtering still matter; the ADC input must stay within its rated range.
+> [!NOTE]
+> ### Scenario A — Robotic Dog Monitoring Battery Voltage
+>Suppose the battery voltage changes slowly enough that **100–1,000 measurements/second** and **12-bit resolution** are sufficient. A **SAR ADC** is a practical choice because it offers quick measurements without needing a high-power, high-speed converter. A voltage divider, correct reference, and filtering still matter; the ADC input must stay within its rated range.
 
-**Scenario B — Robotic dog measuring small force changes with a load cell.** Suppose the system needs about **80–1,000 filtered measurements/second** and a converter with **24-bit nominal output resolution**. A **Sigma-Delta ADC** with a suitable programmable-gain amplifier can help resolve small bridge-sensor signals and reject noise. **24-bit output does not mean 24 noise-free or accurate bits**; check the effective noise-free resolution, filter settling time, and actual load-cell bandwidth.
+> [!NOTE]
+> ### Scenario B — Robotic dog measuring small force changes with a load cell
+>Suppose the system needs about **80–1,000 filtered measurements/second** and a converter with **24-bit nominal output resolution**. A **Sigma-Delta ADC** with a suitable programmable-gain amplifier can help resolve small bridge-sensor signals and reject noise. **24-bit output does not mean 24 noise-free or accurate bits**; check the effective noise-free resolution, filter settling time, and actual load-cell bandwidth.
 
-**Scenario C — FPGA capturing a high-bandwidth signal.** Suppose a signal contains useful frequencies up to **100 MHz**. Under ideal band-limited sampling assumptions, the sample rate must exceed **200 MSPS** to satisfy the Nyquist criterion; real designs often require additional margin and anti-alias filtering. A **Pipeline ADC** (or another appropriate high-speed converter) may be suitable for this throughput. The complete analog front end, clock jitter, FPGA interface, and ADC latency also affect the design.
+
+> [!NOTE]
+> ### Scenario C — FPGA capturing a high-bandwidth signal
+>Suppose a signal contains useful frequencies up to **100 MHz**. Under ideal band-limited sampling assumptions, the sample rate must exceed **200 MSPS** to satisfy the Nyquist criterion; real designs often require additional margin and anti-alias filtering. A **Pipeline ADC** (or another appropriate high-speed converter) may be suitable for this throughput. The complete analog front end, clock jitter, FPGA interface, and ADC latency also affect the design.
 
 > **Design reminder:** Based on our robotic dog's requirements, SAR ADCs are the preferred choice due to their balance of speed, resolution, low latency, and power efficiency. Teensy controllers can sample sensor data at 10 kSPS while transmitting processed updates to the master at 100 Hz, reducing communication overhead. Actual rates will depend on sensor requirements**.
 
