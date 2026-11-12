@@ -145,7 +145,7 @@ A <b>Dual-Slope ADC</b> integrates the unknown input voltage for a fixed interva
 
 | ADC type | Illustrative resolution | Illustrative output sample rate | Estimated power consumption | Main advantage |
 | :--- | :--- | :--- | :--- | :--- |
-| **SAR** | ~8–20 bits | ~10 kSPS–10 MSPS | 0.1–50 mW (0.0001–0.05 W) | Balanced speed, precision, and low latency |
+| **SAR** | ~8–24 bits | ~10 kSPS–10 MSPS | 0.1–50 mW (0.0001–0.05 W) | Balanced speed, precision, and low latency |
 | **Sigma-Delta (ΔΣ)** | ~16–24 bits (some devices offer 32-bit output codes) | ~1 SPS–10 MSPS | 0.5–100 mW (0.0005–0.1 W) | High precision and noise rejection |
 | **Flash** | ~4–8 bits | ~100 MSPS–10 GSPS | 100–5,000 mW (0.1–5 W) | Extremely low conversion latency |
 | **Pipeline** | ~8–16 bits | ~1 MSPS–1 GSPS | 100–4,000 mW (0.1–4 W) | High sustained throughput |
@@ -175,7 +175,8 @@ Different ADC architectures exist because **speed, resolution, power consumption
 > ### Scenario C — FPGA capturing a high-bandwidth signal
 >Suppose a signal contains useful frequencies up to **100 MHz**. Under ideal band-limited sampling assumptions, the sample rate must exceed **200 MSPS** to satisfy the Nyquist criterion; real designs often require additional margin and anti-alias filtering. A **Pipeline ADC** (or another appropriate high-speed converter) may be suitable for this throughput. The complete analog front end, clock jitter, FPGA interface, and ADC latency also affect the design.
 
-> **Design reminder:** Based on our robotic dog's requirements, SAR ADCs are the preferred choice due to their balance of speed, resolution, low latency, and power efficiency. Teensy controllers can sample sensor data at 10 kSPS while transmitting processed updates to the master at 100 Hz, reducing communication overhead. Actual rates will depend on sensor requirements**.
+> **Design Reminder:** SAR ADCs were initially considered for the robotic dog's custom current-sensing circuit because of their balance of speed, resolution, low latency, and power efficiency. However, a dedicated current-sensor IC was selected as the preferred approach due to its simpler integration and reduced external circuitry. SAR ADCs remain an option for future analog sensing applications where their characteristics may be beneficial.
+
 
 ---
 
@@ -378,9 +379,14 @@ The example above excludes packet headers, retransmissions, timestamps, and othe
 
 **Wikipedia:** [Circular buffer](https://en.wikipedia.org/wiki/Circular_buffer) · [Direct memory access](https://en.wikipedia.org/wiki/Direct_memory_access)
 
+
 ### 5.11 Project Takeaway
 
-**SAR ADCs remain the preferred default for our robotic dog's general analog sensing** because they offer a practical balance of speed, resolution, latency, and power consumption. Each sensor still needs its own requirements for voltage range, noise tolerance, sample rate, filtering, acquisition time, and reporting priority; specialized precision sensors may benefit from another ADC architecture.
+SAR ADCs offer a practical balance of sampling speed, resolution, low latency, and power consumption, making them suitable for a variety of robotic sensing applications. However, developing a custom current-sensing circuit would require additional components for signal conditioning, protection, calibration, and accurate data acquisition.
+
+For the robotic dog, we decided to use a **dedicated current-sensor IC** to simplify hardware integration and reduce development complexity. Although SAR ADCs are no longer the preferred approach for current monitoring, they remain a potential option for future applications requiring high-speed or high-resolution analog measurements.
+
+This page will remain as a technical reference for future electrical development and ADC selection.
 
 
 ## 6. High-Resolution SAR ADC Selection and Trade Analysis
