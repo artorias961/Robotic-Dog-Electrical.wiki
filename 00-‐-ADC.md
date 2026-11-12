@@ -132,7 +132,41 @@ A <b>Dual-Slope ADC</b> integrates the unknown input voltage for a fixed interva
 </table>
 
 ---
+## 3. ADC Comparison Table
+
+
+> [!WARNING]
+> **Approximate values — not guaranteed chip specifications.** The resolution, sampling rate, and power consumption ranges below are broad engineering estimates. Individual chips may fall outside these ranges. **Always check the specific manufacturer's datasheet** before selecting an ADC.
+
+| ADC type | Illustrative resolution | Illustrative output sample rate | Estimated power consumption | Main advantage |
+| :--- | :--- | :--- | :--- | :--- |
+| **SAR** | ~8–20 bits | ~10 kSPS–10 MSPS | 0.1–50 mW (0.0001–0.05 W) | Balanced speed, precision, and low latency |
+| **Sigma-Delta (ΔΣ)** | ~16–24 bits (some devices offer 32-bit output codes) | ~1 SPS–10 MSPS | 0.5–100 mW (0.0005–0.1 W) | High precision and noise rejection |
+| **Flash** | ~4–8 bits | ~100 MSPS–10 GSPS | 100–5,000 mW (0.1–5 W) | Extremely low conversion latency |
+| **Pipeline** | ~8–16 bits | ~1 MSPS–1 GSPS | 100–4,000 mW (0.1–4 W) | High sustained throughput |
+| **Dual-Slope** | ~12–20 bits | ~1–100 SPS | 1–50 mW (0.001–0.05 W) | Stable DC measurements and mains-noise rejection |
+
+
+**Units:** SPS = samples per second; kSPS = thousand SPS; MSPS = million SPS; GSPS = billion SPS. **Resolution in bits is not a guarantee of effective accuracy (ENOB).** For Sigma-Delta converters, the listed rates refer to **filtered output data rate**, not the much faster internal modulator clock. Dual-Slope rates depend on integration time and the selected noise-rejection period.
+
+**Technical references:** [Analog Devices — ADC Architecture Comparison](https://www.analog.com/en/resources/technical-articles/a-simple-adc-comparison-matrix.html) · [Analog Devices — Choosing an ADC Architecture](https://www.analog.com/en/resources/analog-dialogue/articles/the-right-adc-architecture.html) · [Texas Instruments — SAR and Delta-Sigma ADC Comparison](https://www.ti.com/content/dam/videos/external-videos/en-us/8/3816841626001/6273979670001.mp4/subassets/sar-delta-sigma-adcs-understanding-basic-operation-presentation.pdf)
+
+---
+
+## 4. Why Are There So Many Different ADC Types?
+
+Different ADC architectures exist because **speed, resolution, power consumption, cost, and latency** cannot all be maximized simultaneously. Consider these three engineering scenarios (all numbers below are **illustrative design targets, not required specifications**):
+
+**Scenario A — Robotic dog monitoring battery voltage.** Suppose the battery voltage changes slowly enough that **100–1,000 measurements/second** and **12-bit resolution** are sufficient. A **SAR ADC** is a practical choice because it offers quick measurements without needing a high-power, high-speed converter. A voltage divider, correct reference, and filtering still matter; the ADC input must stay within its rated range.
+
+**Scenario B — Robotic dog measuring small force changes with a load cell.** Suppose the system needs about **80–1,000 filtered measurements/second** and a converter with **24-bit nominal output resolution**. A **Sigma-Delta ADC** with a suitable programmable-gain amplifier can help resolve small bridge-sensor signals and reject noise. **24-bit output does not mean 24 noise-free or accurate bits**; check the effective noise-free resolution, filter settling time, and actual load-cell bandwidth.
+
+**Scenario C — FPGA capturing a high-bandwidth signal.** Suppose a signal contains useful frequencies up to **100 MHz**. Under ideal band-limited sampling assumptions, the sample rate must exceed **200 MSPS** to satisfy the Nyquist criterion; real designs often require additional margin and anti-alias filtering. A **Pipeline ADC** (or another appropriate high-speed converter) may be suitable for this throughput. The complete analog front end, clock jitter, FPGA interface, and ADC latency also affect the design.
+
+> **Design reminder:** Based on our robotic dog's requirements, SAR ADCs are the preferred choice due to their balance of speed, resolution, low latency, and power efficiency. Teensy controllers can sample sensor data at 10 kSPS while transmitting processed updates to the master at 100 Hz, reducing communication overhead. Actual rates will depend on sensor requirements**.
+
+---
 
 **Key takeaway:** **SAR** balances speed and efficiency; **Sigma-Delta** emphasizes resolution and noise rejection; **Flash** emphasizes minimum conversion latency; **Pipeline** emphasizes high sample throughput; and **Dual-Slope** emphasizes stable low-frequency or DC measurement.
 
-> **Wiki note:** GitHub's Markdown renderer supports Mermaid and HTML tables, but some wiki engines sanitize HTML or do not render Mermaid. The manufacturer images are referenced by external URLs, so their display depends on the manufacturer's hosting and whether the wiki permits remote images. If the images fail to load, download them from the linked manufacturer articles and upload them to your wiki.
+> **GitHub Wiki installation:** Keep `README_ADC.md` and the `images/` directory together. If using the GitHub Wiki web editor, you must also upload/commit the images to the wiki repository (in its `images/` folder); pasting text alone does not upload image files. Rename `README_ADC.md` to your wiki page name if needed.
