@@ -250,13 +250,90 @@ The ACS772 and ACS773 provide 200 kHz bandwidth, while the TMCS1101 provides 80 
 ---
 
 
-## 4. Example: Current-Sensor Selection for a 24 V, 50 A System
+## 4. Current Sensor Selection and Microcontroller Compatibility
+
+After comparing digital current monitors, integrated-shunt monitors, and Hall-effect sensors, the **Texas Instruments INA228** was selected as the preferred candidate for individual servo current monitoring.
+
+The selection prioritizes measurement precision, accuracy, digital communication, and integration with the Teensy 4.1 microcontroller.
+
+### 4.1 Selection Rationale
+
+The INA228 was preferred for the following reasons:
+
+- **High Resolution:** The integrated 20-bit ADC provides fine measurement resolution.
+- **Measurement Accuracy:** Maximum shunt offset of ±1 µV and maximum gain error of ±0.05%.
+- **Conversion Speed:** A minimum conversion time of 50 µs supports relatively fast digital current measurements.
+- **Digital Communication:** I²C simplifies integration with the Teensy 4.1 and allows multiple devices to share communication lines.
+- **Address Configuration:** Sixteen selectable I²C addresses allow multiple INA228 sensors to operate on a shared bus.
+- **Flexible Current Range:** The external shunt resistor can be selected according to the servo's operating current.
+
+Although the INA228 requires an external shunt resistor and may cost more than lower-resolution alternatives, its measurement capabilities and straightforward digital interface make it a strong candidate for monitoring individual servo loads.
+
+> [!NOTE]
+> The INA228 is selected for current monitoring rather than high-bandwidth motor-phase current control. Its minimum ADC conversion time does not represent the complete measurement update interval. Actual performance depends on ADC configuration, averaging, and I²C communication overhead.
+
+### 4.2 INA228 and Teensy 4.1 Compatibility
+
+The INA228 is compatible with the Teensy 4.1 microcontroller using a 3.3 V supply and I²C communication.
+
+| Feature | INA228 | Teensy 4.1 | Compatible? |
+|---|---|---|---|
+| Operating Voltage | 2.7–5.5 V | 3.3 V logic | Yes |
+| Communication | I²C | I²C | Yes |
+| ADC | Integrated 20-bit ADC | External ADC not required | Yes |
+| Digital Interface | Supports 3.3 V operation | 3.3 V | Yes |
+| Multiple Sensors | 16 selectable I²C addresses | 3 I²C buses | Yes |
+
+*Table 10: INA228 and Teensy 4.1 compatibility.*
+
+The INA228 can operate directly from the Teensy's 3.3 V supply, provided the available supply current is sufficient. An external logic-level converter is unnecessary when the I²C bus is pulled up to 3.3 V.
+
+The Teensy 4.1 provides three hardware I²C buses, allowing multiple sensors to be distributed across the system. Each sensor sharing a bus must have a unique address.
+
+### 4.3 Additional Hardware Considerations
+
+Although the INA228 integrates its own ADC, additional passive components are required for proper operation.
+
+| Component | Requirement | Purpose |
+|---|---|---|
+| External Shunt Resistor | Required per sensor | Converts servo current into a measurable voltage |
+| 100 nF Bypass Capacitor | Required for bare IC implementation | Supply decoupling |
+| I²C Pull-Up Resistors | Required per bus | Ensures proper I²C signaling |
+| Input RC Filter | Optional / Recommended | Reduces switching noise |
+| I²C Multiplexer | Conditional | Supports additional devices or bus segmentation |
+
+*Table 11: Additional hardware considerations for INA228 implementation.*
+
+For individual servo monitoring, the shunt resistor will be placed in series with the servo's power supply connection. The INA228 measures the differential voltage across this resistor and transmits the measurement to the Teensy through I²C.
+
+The shunt resistance and power rating must be selected based on the servo's continuous and peak current characteristics.
+
+### 4.4 Preliminary Selection
+
+**Selected Sensor:** Texas Instruments INA228
+
+**Microcontroller:** Teensy 4.1
+
+**Communication Interface:** I²C
+
+**Measurement Configuration:** One INA228 and external shunt resistor per servo
+
+**Development Power Source:** External DC power supply
+
+The INA228 is the preferred candidate for the initial implementation because it provides high-resolution digital current monitoring with low specified offset and gain error, while remaining compatible with the Teensy 4.1.
+
+The final shunt selection, sensor count, and measurement configuration will be determined during hardware integration and testing.
+
+
+---
+
+## 5. Example: Current-Sensor Selection for a 24 V, 50 A System
 
 To illustrate the electrical considerations associated with current-sensor selection, assume the robotic dog operates from a nominal 24 V battery and requires bidirectional current measurements over an illustrative 50 A operating range.
 
 The current-monitor IC must tolerate the applicable bus voltage, while the sensing element must support the expected continuous current and transient operating conditions.
 
-### 4.1 External-Shunt Example — INA228
+### 5.1 External-Shunt Example — INA228
 
 Consider an INA228 configured with an external 1 mΩ shunt resistor.
 
@@ -312,7 +389,7 @@ Reducing the resistance decreases power dissipation but also reduces the measure
 
 **Cons:** Requires an external resistor, suitable PCB layout, thermal management, and calibration of the complete sensing path where necessary.
 
-### 4.2 Integrated-Shunt Example — INA780B
+### 5.2 Integrated-Shunt Example — INA780B
 
 The INA780B contains an integrated 400 µΩ current-sensing resistor.
 
@@ -334,7 +411,7 @@ Consequently, the device is a potential candidate for the illustrative 24 V, 50 
 
 **Cons:** The integrated shunt cannot be changed, and sustained high-current operation depends heavily on package temperature, PCB copper area, and thermal design.
 
-### 4.3 Electrical Power Measurement
+### 5.3 Electrical Power Measurement
 
 When battery voltage and current are measured, instantaneous electrical power can be estimated using:
 
