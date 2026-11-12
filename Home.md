@@ -16,11 +16,4 @@ The goal is to evaluate electrical components, understand their trade-offs, and 
 | [00 ‐ ADC](00-%E2%80%90-ADC) | Learn how analog signals are converted into digital values, compare ADC architectures, and understand why SAR ADCs are preferred for general sensor measurements. |
 | [01 ‐ Current Sensor](01-%E2%80%90-Current-Sensor) | Compare different current-sensing technologies, examine their electrical specifications, and evaluate their suitability for monitoring individual servos. |
 
----
-
-## Useful Links
-
-- [Robotic-Dog Main Project](https://github.com/artorias961/Robotic-Dog)
-- [Robotic-Dog Leg Wiki Page](https://github.com/artorias961/Robotic-Dog-Leg/wiki)
-- [Robotic-Dog Electrical Repository](https://github.com/artorias961/Robotic-Dog-Electrical)
 
