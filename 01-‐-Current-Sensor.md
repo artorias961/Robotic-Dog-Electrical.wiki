@@ -292,6 +292,19 @@ The Teensy 4.1 provides three hardware I²C buses, allowing multiple sensors to 
 
 ### 4.3 Additional Hardware Considerations
 
+
+> [!WARNING]
+> **External Shunt Resistor Requirement**
+>
+> The INA228 IC requires an external shunt resistor to measure current. However, certain breakout boards, such as the **Adafruit INA228 Breakout Board**, already include an integrated-on-board 15 mΩ precision shunt resistor.
+>
+> When using a breakout board, an additional shunt resistor is not required unless the existing resistor must be replaced to accommodate a different measurement range or application.
+>
+> When integrating the INA228 IC directly into a custom PCB, an appropriately rated external shunt resistor must be included in the design.
+>
+> The shunt resistance, power rating, and current-carrying capability must be verified against the servo's expected continuous and peak current before implementation.
+
+
 Although the INA228 integrates its own ADC, additional passive components are required for proper operation.
 
 | Component | Requirement | Purpose |
