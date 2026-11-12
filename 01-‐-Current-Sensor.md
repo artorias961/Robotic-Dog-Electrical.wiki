@@ -249,13 +249,13 @@ The ACS772 and ACS773 provide 200 kHz bandwidth, while the TMCS1101 provides 80 
 
 ---
 
-## 6. Example: Current-Sensor Selection for a 24 V, 50 A System
+## 4. Example: Current-Sensor Selection for a 24 V, 50 A System
 
 To illustrate the electrical considerations associated with current-sensor selection, assume the robotic dog operates from a nominal 24 V battery and requires bidirectional current measurements over an illustrative 50 A operating range.
 
 The current-monitor IC must tolerate the applicable bus voltage, while the sensing element must support the expected continuous current and transient operating conditions.
 
-### 6.1 External-Shunt Example — INA228
+### 4.1 External-Shunt Example — INA228
 
 Consider an INA228 configured with an external 1 mΩ shunt resistor.
 
@@ -311,7 +311,7 @@ Reducing the resistance decreases power dissipation but also reduces the measure
 
 **Cons:** Requires an external resistor, suitable PCB layout, thermal management, and calibration of the complete sensing path where necessary.
 
-### 6.2 Integrated-Shunt Example — INA780B
+### 4.2 Integrated-Shunt Example — INA780B
 
 The INA780B contains an integrated 400 µΩ current-sensing resistor.
 
@@ -333,7 +333,7 @@ Consequently, the device is a potential candidate for the illustrative 24 V, 50 
 
 **Cons:** The integrated shunt cannot be changed, and sustained high-current operation depends heavily on package temperature, PCB copper area, and thermal design.
 
-### 6.3 Electrical Power Measurement
+### 4.3 Electrical Power Measurement
 
 When battery voltage and current are measured, instantaneous electrical power can be estimated using:
 
