@@ -40,10 +40,11 @@ The diagrams below are linked from **Analog Devices (a semiconductor manufacture
 
 ### 2.1 SAR (Successive Approximation Register)
 
+
 <table>
 <tr>
 <td width="36%" align="center" valign="top">
-<img src="https://www.analog.com/en/_/media/images/analog-dialogue/en/volume-39/number-2/articles/the-right-adc-architecture/adc_application-02.gif" alt="Analog Devices: basic SAR ADC architecture" width="270" /><br/>
+<img src="https://github.com/user-attachments/assets/9feff989-d24c-43fa-902c-f3e1953116fa" alt="Analog Devices: basic SAR ADC architecture" width="270" /><br/>
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
@@ -60,8 +61,9 @@ A **SAR ADC** uses a comparator and an internal DAC to perform a **binary search
 
 <table>
 <tr>
+
 <td width="36%" align="center" valign="top">
-<img src="https://www.analog.com/en/_/media/images/analog-dialogue/en/volume-39/number-2/articles/the-right-adc-architecture/adc_application-07.gif" alt="Analog Devices: first-order sigma-delta ADC architecture" width="270" /><br/>
+<img src="https://github.com/user-attachments/assets/beb262d2-a36a-480c-b386-2749258b4fdb" alt="Analog Devices: first-order sigma-delta ADC architecture" width="270" /><br/>
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
@@ -76,10 +78,11 @@ A **Sigma-Delta ADC** uses high-rate sampling, noise shaping, and digital filter
 
 ### 2.3 Flash ADC
 
+
 <table>
 <tr>
 <td width="36%" align="center" valign="top">
-<img src="https://www.analog.com/en/_/media/analog/en/landing-pages/technical-articles/understanding-flash-adcs/810fig01.gif" alt="Analog Devices: Flash ADC comparator and resistor ladder" width="270" /><br/>
+<img src="https://github.com/user-attachments/assets/d61d7aa8-c458-4e21-a144-d3c5b2835ecb" alt="Analog Devices: Flash ADC comparator and resistor ladder" width="270" /><br/>
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
@@ -97,7 +100,7 @@ A **Flash ADC** compares the input against many reference levels **simultaneousl
 <table>
 <tr>
 <td width="36%" align="center" valign="top">
-<img src="https://www.analog.com/en/_/media/images/analog-dialogue/en/volume-39/number-2/articles/the-right-adc-architecture/adc_application-15.gif" alt="Analog Devices: generalized pipelined ADC stages" width="270" /><br/>
+<img src="https://github.com/user-attachments/assets/fdcf6f52-2bf4-4832-abd9-4f6e5e7fbe91" alt="Analog Devices: generalized pipelined ADC stages" width="270" /><br/>
 <sub>Diagram: Analog Devices</sub>
 </td>
 <td valign="top">
@@ -115,7 +118,7 @@ A **Pipeline ADC** splits conversion into multiple stages. Each stage resolves p
 <table>
 <tr>
 <td width="36%" align="center" valign="top">
-<img src="https://www.analog.com/en/_/media/analog/en/landing-pages/design-notes/precise-calibration-of-dualslope-adcs/4539fig01.gif" alt="Analog Devices: dual-slope ADC measurement system block diagram" width="270" /><br/>
+<img src="https://github.com/user-attachments/assets/76f06a64-3d58-4039-9d1f-8979bdcb3978" alt="Analog Devices: dual-slope ADC measurement system block diagram" width="270" /><br/>
 <sub>Diagram: Analog Devices (system block diagram)</sub>
 </td>
 <td valign="top">
