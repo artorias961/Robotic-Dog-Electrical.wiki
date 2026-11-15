@@ -8,11 +8,13 @@
   - [ADC Architectures](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/00-%E2%80%90-ADC#2-main-types-of-adcs)
   - [ADC Comparison](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/00-%E2%80%90-ADC#3-adc-comparison-table)
 
+
 - [01 ‐ Current Sensor](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/01-%E2%80%90-Current-Sensor)
-  - Digital Current Monitors
-  - Integrated-Shunt Sensors
-  - Hall-Effect Sensors
-  - Current Sensor Comparison
+  - [Digital Current Monitors](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/01-%E2%80%90-Current-Sensor#1-digital-current-sensor-trade-analysis)
+  - [Integrated-Shunt Sensors](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/01-%E2%80%90-Current-Sensor#2-integrated-shunt-current-sensor-trade-analysis)
+  - [Hall-Effect Sensors](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/01-%E2%80%90-Current-Sensor#3-hall-effect-current-sensor-trade-analysis)
+  - [Current Sensor Selection](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/01-%E2%80%90-Current-Sensor#4-current-sensor-selection-and-microcontroller-compatibility)
+
 
 - [02 ‐ Network Switch](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/02-%E2%80%90-Network-Switch)
   - [Shared Bus vs. Non-Blocking Fabric](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/02-%E2%80%90-Network-Switch#shared-bus-vs-non-blocking-fabric)
