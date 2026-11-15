@@ -12,8 +12,9 @@ The goal is to evaluate electrical components, understand their trade-offs, and 
 ## Start Here
 
 | Page | What You Will Learn |
-|---|---|
-| [00 ‐ ADC](00-%E2%80%90-ADC) | Learn how analog signals are converted into digital values, compare ADC architectures, and understand why SAR ADCs are preferred for general sensor measurements. |
-| [01 ‐ Current Sensor](01-%E2%80%90-Current-Sensor) | Compare different current-sensing technologies, examine their electrical specifications, and evaluate their suitability for monitoring individual servos. |
-
+|------|---------------------|
+| [00 ‐ ADC](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/00-%E2%80%90-ADC) | Understand analog-to-digital conversion, compare ADC architectures, and explore why dedicated current-sensing ICs were chosen over a custom ADC circuit. |
+| [01 ‐ Current Sensor](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/01-%E2%80%90-Current-Sensor) | Compare shunt-based and Hall-effect current sensors, examine electrical specifications, and evaluate current-monitoring solutions. |
+| [02 ‐ Network Switch](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/02-%E2%80%90-Network-Switch) | Learn about switching architectures, non-blocking fabrics, UDP vs. TCP, the seven OSI layers, and network congestion. |
+| [03 ‐ IMU](https://github.com/artorias961/Robotic-Dog-Electrical/wiki/03-%E2%80%90-IMU) | Explore inertial measurement units, accelerometers, gyroscopes, sensor fusion, communication interfaces, calibration, and enclosed vs. exposed IMUs. |
 
