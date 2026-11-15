@@ -4,7 +4,9 @@ An **Inertial Measurement Unit (IMU)** is an electronic sensing device that meas
 
 An IMU measures **acceleration and angular velocity**, not position or orientation directly. Software may combine its readings to estimate orientation, velocity, or position, but those estimates accumulate error unless corrected by other observations.
 
-![Three-axis accelerometer and gyroscope illustration](https://www.tdk.com/en/tech-mag/sites/default/files/2023-02/Vol02_soccer_EN_03.png)
+![Three-axis accelerometer and gyroscope illustration](https://github.com/user-attachments/assets/52e68075-26e8-4ca1-9ba7-e9ede2c66747)
+
+
 
 *Image: [TDK — Inertial sensor configuration](https://www.tdk.com/en/tech-mag/sportstech/002). The X, Y, and Z axes represent independent sensing directions.*
 
