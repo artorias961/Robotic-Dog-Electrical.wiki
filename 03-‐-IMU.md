@@ -12,6 +12,12 @@ An IMU measures **acceleration and angular velocity**, not position or orientati
 
 **References:** [Wikipedia — Inertial Measurement Unit](https://en.wikipedia.org/wiki/Inertial_measurement_unit) · [Analog Devices — MEMS IMUs](https://www.analog.com/en/products/technology/mems-sensors/mems-inertial-measurement-units.html)
 
+> [!NOTE]
+> For the Robotic Dog Research Project, we will be using the **BNO055 IMU** because it offers a wide range of features at an affordable price, including integrated sensor fusion. In the future, we may consider upgrading to an **enclosed IMU** for additional protection against environmental conditions and mechanical disturbances.
+
+
+> [!NOTE]
+> This page is intended to provide a general understanding of **Inertial Measurement Units (IMUs)**, including their operation, sensor types, communication interfaces, measurement accuracy, and limitations.
 ---
 
 ## 1. Introduction to IMU
